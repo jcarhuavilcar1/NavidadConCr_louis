@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agregar amigo · Amigos CR_LOUIS</title><style>
+body{margin:0;min-height:100vh;background:#0c1020;color:#e8f4f8;font-family:"Plus Jakarta Sans",system-ui,sans-serif}
+.shell{max-width:680px;margin:0 auto;padding:40px 20px}
+.paper{padding:24px;border-radius:16px;background:#1b3550;border:1px solid rgba(255,255,255,.2);display:grid;gap:14px}
+.paper h2{margin:0;font-size:20px}.hint{margin:0;font-size:13px;color:#b9cdd8}
+label{display:grid;gap:6px;font-size:13px;font-weight:700}
+input,select,textarea{padding:10px 12px;border:1px solid rgba(255,255,255,.3);border-radius:10px;background:rgba(7,28,48,.6);color:#fff;font:inherit}
+.primary{height:44px;border:0;border-radius:10px;background:linear-gradient(100deg,#c6bdff,#ffb3d5);color:#111228;font-weight:800;cursor:pointer}
+.wordmark{font-size:28px;margin:0 0 8px}code{background:rgba(255,255,255,.12);padding:1px 5px;border-radius:4px}
+</style></head>
+<body><main><div class="shell">
+<h1 class="wordmark">Agregar amigo</h1>
+<p style="color:#cfe0da">Esta página es solo para ti. Genera la línea que debes pegar en <code>amigos.js</code>; el DNI no queda escrito en ningún archivo.</p>
+<form id="f" class="paper" style="margin-top:24px">
+  <label>DNI <input id="dni" inputmode="numeric" maxlength="12" placeholder="8 dígitos"></label>
+  <label>Nombre que se mostrará <input id="nombre" maxlength="120"></label>
+  <label>Rol <select id="rol"><option value="visitor">Amigo invitado</option><option value="moderator">Anfitrión</option></select></label>
+  <button class="primary">Generar línea</button>
+  <p class="hint" style="margin-top:18px">Resultado para <code>window.AMIGOS</code>:</p>
+  <textarea id="out" readonly rows="3" style="width:100%;font-family:monospace;font-size:13px;padding:8px"></textarea>
+</form>
+<form id="p" class="paper" style="margin-top:24px">
+  <h2>Cambiar el PIN del anfitrión</h2>
+  <label>Nuevo PIN <input id="pin" type="password" maxlength="40" autocomplete="new-password"></label>
+  <button class="primary">Generar PIN_HASH</button>
+  <textarea id="out2" readonly rows="2" style="width:100%;margin-top:14px;font-family:monospace;font-size:13px;padding:8px"></textarea>
+</form>
+<form id="e" class="paper" style="margin-top:24px">
+  <h2>Mensaje especial cifrado (amiga destacada)</h2>
+  <p class="hint">Solo se abre con su DNI. Pega el resultado en <code>amigos.js</code> reemplazando <code>window.ESPECIAL</code>. Solo hay uno.</p>
+  <label>DNI de la amiga <input id="edni" inputmode="numeric" maxlength="12"></label>
+  <label>Nombre completo <input id="enombre" maxlength="120"></label>
+  <label>Mensaje <textarea id="emsg" rows="8"></textarea></label>
+  <button class="primary">Cifrar</button>
+  <textarea id="out3" readonly rows="4" style="width:100%;font-family:monospace;font-size:12px;padding:8px"></textarea>
+</form>
+</div></main>
+<script>
+const SALT="muro-amigos-2026";
+const sha=async t=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,"0")).join("");
+const $=i=>document.getElementById(i);
+$("f").onsubmit=async e=>{e.preventDefault();const d=$("dni").value.replace(/[\s.-]/g,"");
+ if(!/^\d{8}$/.test(d)){$("out").value="El DNI debe tener 8 dígitos.";return}
+ const n=$("nombre").value.trim().replace(/"/g,"'");if(n.length<2){$("out").value="Escribe el nombre.";return}
+ $("out").value=`  { hash: "${await sha(SALT+":"+d)}", nombre: "${n}", rol: "${$("rol").value}" },`};
+	$("p").onsubmit=async e=>{e.preventDefault();const pin=$("pin").value.trim();if(!pin){$("out2").value="Escribe un PIN.";return;}
+	 $("out2").value=`window.PIN_HASH = "${await sha(SALT+":pin:"+pin)}";`};
+
+const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u)));
+$("e").onsubmit=async ev=>{ev.preventDefault();
+ const d=$("edni").value.replace(/[\s.-]/g,"");
+ if(!/^\d{8}$/.test(d)){$("out3").value="El DNI debe tener 8 dígitos.";return}
+ const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+ const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(d),"PBKDF2",false,["deriveKey"]);
+ const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:600000,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["encrypt"]);
+ const data=await crypto.subtle.encrypt({name:"AES-GCM",iv},key,new TextEncoder().encode(JSON.stringify({nombre:$("enombre").value.trim(),mensaje:$("emsg").value.trim()})));
+ $("out3").value=`window.ESPECIAL = { salt: "${b64(salt)}", iv: "${b64(iv)}", data: "${b64(data)}" };`};
+</script></body></html>

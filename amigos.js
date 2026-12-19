@@ -1,0 +1,10 @@
+// Lista de amigos con rol especial. Aquí NO se escribe ningún DNI.
+// El anfitrión se identifica por la huella de su DNI + un PIN. Cambia ambos con "agregar-amigo.html".
+window.AMIGOS = [
+  { hash: "b74dd314de5b4ece11b2a97e1e7a0a079282144a8004f7dd401cbac92b8c0308", nombre: "Jorge Carhuavilca", rol: "moderator" },
+];
+window.PIN_HASH = "956a2d52e0ea6973c495a80acdc3c09fbae5dd97c60e9a56988412f986f5f418";
+
+// Mensaje especial CIFRADO: solo se puede abrir escribiendo el DNI correcto (AES-GCM + PBKDF2).
+// Sin ese DNI, este bloque no revela ni el nombre ni el mensaje. Genera uno nuevo en "agregar-amigo.html".
+window.ESPECIAL = { salt: "LrUauqsbZjO5Sxj/SYKNLg==", iv: "FOuRnwkFnADHiOBr", data: "vJGHpxp9e2sFF6/xFsT2hfnBtjImV3EsUOrmW5IngcxoastyH33emm0Mf1BeMZWGFIUo0LUTAEhOz1Ht6TLmpMc3xhN5euPZo5ecC4RJtfJrJu8/R7x3QOBos+p3jrVcAchfXKbSE5O3Bz8H3/SkRw7knjc2WWuJdT4vNJpjR92yI8+anLhpVahC4vODwxK+5IOOj1aa3CEg9HsxTCNIq2gGFa3BsZx3sgJpnFUXUEHRGCoxn5bFtU4HSkou5+Xr6txCnqNPUPpPCoodiu52S5aAZe5Hf09Oz848BaZAQpbVNOCSJxIdgduheAfDlAw9lmBU8+HoR2uXO9Z3DhVLUqIcPJPuZK1IiGviN+SYdlZJq9RX2HEKPVesdh+ufAJ26/trh+hxXRZTLLjYu5cQq8ZyowaPecKN6BcKu+wN+uU6O8EL8/JX0l6g7NstQEMpvhTWVM0iKGFWLEP3kCY+eJZaR1NKurrg5scfAzoW6Ze326Bvcwd4Zz8Gh2MBipaQqwaL3M6en0Icm+Ttg89YRj4FXVXP2057mdeCAotGXVaQ2aXEMivc4007uqn/ffn2AmMdpDMDrxhcQJFZXZ2cyn2ycbTb+7S1CjEocdVwVkc1yhhnufw88DaiunLLnpgGySQ8WDWONdHvHTb4g6GsPceIz173/t7kodDincfeGotqE/tCrB18IOjvzkmSUe0eZAR/FbBgUMJrtrQEcP4hyPO4UpPUx1yKDSDUQCYdXT16Xxzr1qCSVxxntce0-UYXmcqJ_aodkoq39Fv2E6f/TvQK+hoS2WCPRN1Y2M4n6FD3Ny1bhtJSvCv/ZO5gaD8WcaKEXZaS1GLTJiwmUFSZ6TDI7BNXvyj0chqBnpoc2CSWQN5XwzfbRfIl++TWJqXzWCWEc44sH61dBUvmA0aqDx1IKEP3zZDSkrlLm7aTE3/TpAUGWirJQaZzjA72Qc0ASdRFWYk4jMhVy8qmb6Tou1qmrPuBqU5kA4mB0PKwJwmXOWCqp1tI49x3dSgyWIwhARlbJzs8B1w/qN8j0pElO0NdDlo2496ua8HSzC6E2+CqxrF5XRFuGk667oBTo1rsTORq2V9LAc3pVIHQWU7lg+vtnIcyGtUtpyYTw225EcTGXnNgPaYF2Pt23nwufbiJCm+jg66o1sc=" };
